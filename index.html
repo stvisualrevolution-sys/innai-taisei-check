@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>院内体制チェック｜医療法の義務項目</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ========== ロック画面 ========== -->
+<div id="gate" class="gate">
+  <div class="gate-box">
+    <h1 class="gate-title">院内体制チェック</h1>
+    <p class="gate-sub">医療法で義務づけられた指針・研修・記録をまとめて管理します</p>
+
+    <div id="gate-setup" class="hidden">
+      <p class="gate-lead">はじめての利用です。合言葉を決めてください。</p>
+      <label class="field">
+        <span>合言葉</span>
+        <input type="password" id="pass-new" autocomplete="new-password" placeholder="4文字以上">
+      </label>
+      <label class="field">
+        <span>合言葉（確認）</span>
+        <input type="password" id="pass-new2" autocomplete="new-password">
+      </label>
+      <button class="btn primary wide" id="btn-setup">この合言葉で始める</button>
+    </div>
+
+    <div id="gate-login" class="hidden">
+      <label class="field">
+        <span>合言葉</span>
+        <input type="password" id="pass-in" autocomplete="current-password">
+      </label>
+      <button class="btn primary wide" id="btn-login">開く</button>
+      <button class="btn link" id="btn-reset">合言葉を忘れた／最初からやり直す</button>
+    </div>
+
+    <p id="gate-msg" class="gate-msg"></p>
+
+    <div class="gate-note">
+      <strong>この合言葉は「のぞき見よけ」です。</strong>
+      本格的なセキュリティではありません。データはこの端末のブラウザ内だけに保存され、
+      インターネット上には一切送信されません。
+      <strong>患者さんの情報は入力しないでください。</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 本体 ========== -->
+<div id="app" class="hidden">
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <span class="brand-mark">✓</span>
+        <span id="brand-name">院内体制チェック</span>
+      </div>
+      <div class="topbar-right">
+        <select id="fy-select" class="fy" aria-label="年度"></select>
+        <button class="btn ghost sm" id="btn-lock">ロック</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab" data-view="home">ホーム</button>
+      <button class="tab" data-view="records">記録を追加</button>
+      <button class="tab" data-view="docs">文書</button>
+      <button class="tab" data-view="report">PDF出力</button>
+      <button class="tab" data-view="settings">設定</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+
+    <!-- ---------- ホーム ---------- -->
+    <section id="view-home" class="view">
+      <div class="page-head">
+        <h2><span id="home-fy"></span>年度の達成状況</h2>
+        <p class="muted">年度は4月1日〜翌3月31日で数えています。</p>
+      </div>
+      <div id="home-summary" class="summary"></div>
+      <h3 class="sec">研修</h3>
+      <div id="home-training" class="cards"></div>
+      <h3 class="sec">文書</h3>
+      <div id="home-docs" class="cards"></div>
+      <h3 class="sec">責任者の配置</h3>
+      <div id="home-officers" class="cards"></div>
+      <h3 class="sec">その他の記録</h3>
+      <div id="home-others" class="cards"></div>
+    </section>
+
+    <!-- ---------- 記録 ---------- -->
+    <section id="view-records" class="view">
+      <div class="page-head">
+        <h2>記録を追加</h2>
+        <p class="muted">研修・事故・点検などの実施記録を残します。</p>
+      </div>
+
+      <div class="panel">
+        <label class="field">
+          <span>記録の種類</span>
+          <select id="rec-type"></select>
+        </label>
+        <label class="field">
+          <span>日付</span>
+          <input type="date" id="rec-date">
+        </label>
+
+        <div id="rec-dyn"></div>
+
+        <div class="row-end">
+          <button class="btn primary" id="btn-rec-save">この記録を保存</button>
+        </div>
+        <p id="rec-msg" class="msg"></p>
+      </div>
+
+      <h3 class="sec">登録済みの記録（<span id="rec-count">0</span>件）</h3>
+      <div class="filterbar">
+        <label class="inline"><input type="checkbox" id="rec-all"> 全年度を表示</label>
+      </div>
+      <div id="rec-list" class="list"></div>
+    </section>
+
+    <!-- ---------- 文書 ---------- -->
+    <section id="view-docs" class="view">
+      <div class="page-head">
+        <h2>文書</h2>
+        <p class="muted">
+          策定が義務づけられている文書の管理台帳です。
+          ファイル本体はこのアプリには保存しません（保管場所をメモしてください）。
+        </p>
+      </div>
+      <div id="doc-list" class="list"></div>
+    </section>
+
+    <!-- ---------- PDF出力 ---------- -->
+    <section id="view-report">
+      <div class="page-head noprint">
+        <h2>PDF出力</h2>
+        <p class="muted">
+          下のボタンで印刷画面が開きます。プリンタの代わりに
+          「<strong>PDFとして保存</strong>」を選んでください。
+        </p>
+        <button class="btn primary" id="btn-print">印刷／PDFとして保存</button>
+      </div>
+      <div id="report" class="report"></div>
+    </section>
+
+    <!-- ---------- 設定 ---------- -->
+    <section id="view-settings" class="view">
+      <div class="page-head">
+        <h2>設定</h2>
+        <p class="muted">院名・責任者・職員名簿を登録します。</p>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-h">医院の情報</h3>
+        <label class="field">
+          <span>医院名</span>
+          <input type="text" id="set-name" placeholder="例：〇〇クリニック">
+        </label>
+        <label class="field">
+          <span>管理者（院長）</span>
+          <input type="text" id="set-manager">
+        </label>
+        <label class="inline big">
+          <input type="checkbox" id="set-radiation">
+          エックス線装置等がある（診療用放射線の項目を表示する）
+        </label>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-h">責任者の配置</h3>
+        <p class="muted sm">兼任できます。同じ人を複数に入れて構いません。</p>
+        <div id="set-officers"></div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-h">職員名簿</h3>
+        <p class="muted sm">研修の出席者を選ぶために使います。氏名と職種だけ登録してください。</p>
+        <div id="set-staff" class="list"></div>
+        <div class="staff-add">
+          <input type="text" id="staff-name" placeholder="氏名">
+          <input type="text" id="staff-role" placeholder="職種（看護師・受付など）">
+          <button class="btn" id="btn-staff-add">追加</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-h">データの管理</h3>
+        <p class="muted sm">
+          データはこの端末のブラウザ内だけに保存されています。
+          端末を変えるとき・バックアップしたいときは書き出してください。
+        </p>
+        <div class="row">
+          <button class="btn" id="btn-export">バックアップを書き出す</button>
+          <label class="btn filebtn">読み込む<input type="file" id="import-file" accept="application/json" hidden></label>
+          <button class="btn danger" id="btn-wipe">すべて消す</button>
+        </div>
+        <p id="set-msg" class="msg"></p>
+      </div>
+
+      <div class="panel warn">
+        <h3 class="panel-h">お読みください</h3>
+        <ul class="notes">
+          <li>これは記録を整理するための道具です。<strong>法令への適合を保証するものではありません。</strong>最終的な判断は必ず所轄の保健所にご確認ください。</li>
+          <li><strong>患者さんの氏名・患者ID・診療内容は入力しないでください。</strong>本アプリは患者情報を扱わない前提で作られています。</li>
+          <li>被ばく線量の記録は、患者が特定できる形での記録が必要なため、本アプリの対象外です（診療録・照射録側で管理してください）。</li>
+          <li>合言葉は端末のブラウザ内に保存されます。のぞき見よけであり、暗号化ではありません。</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot noprint">
+    <p>データはこの端末のブラウザ内のみに保存されます。サーバーへの送信はありません。</p>
+  </footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
